@@ -115,6 +115,13 @@ curl -s -X POST "http://localhost:8188/workflow/convert" \
   --data-binary @workflow.json > api_workflow.json
 ```
 
+## Cleanup endpoints moved out
+
+`POST /files/delete` and `GET /files/list` used to live in this repository. They
+have moved to [comfyui-sillytalk](https://github.com/yar3333/comfyui-sillytalk),
+which is what writes files on the server and therefore owns removing them again.
+This repository is the workflow converter only.
+
 ## Credits
 
 **Created by Seth A. Robinson**
