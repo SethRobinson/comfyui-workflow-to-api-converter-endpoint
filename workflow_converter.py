@@ -65,6 +65,16 @@ class WorkflowConverter:
         return False
 
     @staticmethod
+    def resolve_node_type(node_type: str, node: Dict[str, Any]) -> str:
+        """Use the registered node class, not a workflow's display label."""
+        node_classes = getattr(nodes, 'NODE_CLASS_MAPPINGS', {})
+        if node_type in node_classes:
+            return node_type
+        properties = node.get('properties', {})
+        named_type = properties.get('Node name for S&R')
+        return named_type if named_type in node_classes else node_type
+
+    @staticmethod
     def expand_subgraph(subgraph_node_id: int, subgraph_def: Dict[str, Any], workflow_links: List) -> Tuple[List[Dict], List]:
         """
         Expand a subgraph into individual nodes.
@@ -1059,12 +1069,8 @@ class WorkflowConverter:
         Get the ordered list of all inputs (both widgets and connections) for a node type.
         Returns the inputs in the order they should appear in the API format.
         """
-        # Try to get input order from node properties first
-        properties = node.get('properties', {})
-        if 'Node name for S&R' in properties:
-            # Sometimes the actual node class name is stored here
-            node_type = properties['Node name for S&R']
-        
+        node_type = WorkflowConverter.resolve_node_type(node_type, node)
+
         # Try to get from cached node info first
         node_info = get_node_info_for_type(node_type)
         if node_info and 'input_order' in node_info:
@@ -1144,17 +1150,12 @@ class WorkflowConverter:
 
         This is used to map the widget_values list to actual input names.
         """
-        # Try to get widget order from node properties first
-        properties = node.get('properties', {})
-        if 'Node name for S&R' in properties:
-            # Sometimes the actual node class name is stored here
-            node_type = properties['Node name for S&R']
-        
+        node_type = WorkflowConverter.resolve_node_type(node_type, node)
         widget_values = node.get('widgets_values', [])
         if isinstance(widget_values, dict):
             # Dict format - keys are widget names
             widget_values = []  # Can't use for index-based sub-input lookup
-        
+
         # Try to get from cached node info first
         node_info = get_node_info_for_type(node_type)
         if node_info and 'input' in node_info:
